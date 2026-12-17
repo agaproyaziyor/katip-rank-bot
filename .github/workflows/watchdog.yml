@@ -1,0 +1,26 @@
+name: Katip Bot Watchdog
+
+on:
+  schedule:
+    # Private repo ücretsiz 2000 dk/ay kotası içinde kalmak için 30 dk'da bir (~1440 dk/ay)
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  watchdog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Depoyu indir
+        uses: actions/checkout@v4
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Bağımlılıkları kur
+        run: pip install requests beautifulsoup4 tzdata
+
+      - name: Botu denetle (düşerse Telegram atar)
+        run: python watchdog.py
